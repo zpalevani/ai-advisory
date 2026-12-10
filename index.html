@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everyone sells AI advice now. Who delivers?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1220; --panel:#111c31; --line:#25324d; --fg:#f2ede2; --muted:#a9b3c8;
+  --act:#d4b06a; --ask:#86b3d6; --esc:#dc7f70;
+  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidden}
+#viewport{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;background:radial-gradient(1200px 700px at 15% 0%,#14213b 0,var(--bg) 70%)}
+#stagewrap{flex:1;position:relative;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:56px 76px 64px;display:none;flex-direction:column;justify-content:center}
+.slide.active{display:flex}
+.eyebrow{font-family:var(--mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--ask))}
+.s-ask{--c:var(--ask)} .s-esc{--c:var(--esc)} .s-act{--c:var(--act)}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.012em;line-height:1.1}
+h2{font-size:44px;max-width:1090px}
+h2::after{content:"";display:block;width:64px;height:2px;background:var(--act);margin-top:18px}
+h2 em{font-style:normal;color:var(--c,var(--ask))}
+.lead{font-size:23px;line-height:1.45;color:var(--muted);max-width:900px;margin-top:18px}
+.lead b{color:var(--fg);font-weight:600}
+.frag{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;pointer-events:none}
+.frag.on{opacity:1;transform:none;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.src{position:absolute;left:76px;right:76px;bottom:22px;font-family:var(--mono);font-size:13px;color:#8f9ab2;line-height:1.4}
+.grid{display:grid;gap:16px;margin-top:30px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g5 .card{padding:18px 16px}.g5 .card p{font-size:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h3{font-family:var(--display);font-size:22px;font-weight:700;margin-bottom:8px}
+.card p,.card li{font-size:17px;line-height:1.45;color:var(--muted)}
+.card b{color:var(--fg);font-weight:600}
+.card .k{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c,var(--ask));margin-bottom:8px;display:block}
+.big{font-family:var(--display);font-weight:600;font-size:44px;line-height:1;color:var(--c,var(--ask))}
+.pill{display:inline-block;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--muted);margin-right:6px}
+.pill.ask{color:var(--ask);border-color:#3f6a88}.pill.esc{color:var(--esc);border-color:#80423b}.pill.act{color:var(--act);border-color:#8a7440}
+ul.tight{list-style:none}
+ul.tight li{padding-left:20px;position:relative;margin:7px 0}
+ul.tight li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--c,var(--ask))}
+/* bars */
+.bars{margin-top:34px;display:flex;flex-direction:column;gap:20px;max-width:1000px}
+.bar .lab{font-size:20px;margin-bottom:7px}
+.bar .lab b{font-family:var(--display);font-size:26px;margin-right:10px}
+.bar .track{height:22px;background:#18253d;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:var(--col)}
+/* title */
+.word{font-family:var(--display);font-weight:600;font-size:72px;line-height:1.08;letter-spacing:-.02em;max-width:1070px}
+.word .a{color:var(--fg)} .word .r{color:var(--act);font-style:italic} .word .g{color:var(--act)}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.tl .card{padding:16px 18px}
+.tl .d{font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--c);display:block;margin-bottom:6px;text-transform:uppercase}
+.tl .card p{font-size:16px}
+.tl .hot{border-color:#80423b}
+/* tiers */
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.tier{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ask);border-radius:10px;padding:16px 20px}
+.tier h3{font-family:var(--display);font-size:24px;margin-bottom:4px}
+.tier .n{font-size:17px;color:var(--fg)}
+.tier .d{font-size:15.5px;color:var(--muted);margin-top:4px}
+.tier.wide{grid-column:1/3}
+/* range chart */
+.rng{margin-top:26px;display:flex;flex-direction:column;gap:14px;max-width:1060px}
+.rrow{display:grid;grid-template-columns:230px 1fr;align-items:center;gap:16px;font-size:17px}
+.rrow .ax{position:relative;height:26px;background:linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#22304d calc(20% - 1px),#22304d 20%,transparent 20%,transparent calc(40% - 1px),#22304d calc(40% - 1px),#22304d 40%,transparent 40%,transparent calc(60% - 1px),#22304d calc(60% - 1px),#22304d 60%,transparent 60%,transparent calc(80% - 1px),#22304d calc(80% - 1px),#22304d 80%,transparent 80%)}
+.rrow .rb{position:absolute;top:4px;height:18px;border-radius:5px;background:var(--col)}
+.rrow .pt{position:absolute;top:2px;width:22px;height:22px;border-radius:50%;background:var(--esc);transform:translateX(-50%)}
+.rrow .lbl{position:absolute;top:2px;font-family:var(--mono);font-size:13px;color:var(--fg);white-space:nowrap}
+.scale{display:grid;grid-template-columns:230px 1fr;gap:16px;font-family:var(--mono);font-size:12px;color:#8f9ab2}
+.scale div:last-child{display:flex;justify-content:space-between}
+/* poll tickets */
+.ticket{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center}
+.ticket .n{font-family:var(--mono);font-size:22px;color:var(--muted)}
+.ticket p{font-size:19px;line-height:1.35}
+.ticket .ans{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ask);border:1px solid #3f6a88;border-radius:99px;padding:5px 12px}
+.tix{display:flex;flex-direction:column;gap:12px;margin-top:24px;max-width:1090px}
+/* table */
+table.opp{border-collapse:collapse;width:100%;margin-top:22px;font-size:17px}
+table.opp th{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+table.opp td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted);line-height:1.35}
+table.opp td:first-child{color:var(--fg);font-weight:600;width:22%}
+.dots span{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--act);margin-right:4px}
+.dots span.f{background:var(--act)}
+/* matrix */
+table.mx{border-collapse:collapse;width:100%;margin-top:8px;font-size:16px}
+table.mx th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:bottom;font-weight:500}
+table.mx th:first-child,table.mx th:last-child{text-align:left}
+table.mx td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+table.mx td:first-child{text-align:left;color:var(--fg);font-weight:600;width:25%;padding-right:12px;line-height:1.3}
+table.mx td.ev{text-align:left;color:var(--muted);font-size:14px;line-height:1.28;width:30%;padding-left:14px}
+.dt{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--act);vertical-align:middle}
+.dt.f{background:var(--act)} .dt.h{background:linear-gradient(90deg,var(--act) 50%,transparent 50%)}
+.dt.q{border:none;width:auto;height:auto;font-family:var(--mono);color:var(--muted);font-size:17px}
+.dt.q::before{content:"?"}
+.legend{display:flex;gap:22px;margin-top:16px;font-family:var(--mono);font-size:12.5px;color:var(--muted);align-items:center}
+.legend .dt{width:12px;height:12px;margin-right:6px}
+.legend .dt.q{font-size:13px;margin-right:6px}
+table.opp.sm{font-size:15.5px}
+table.opp.sm td:first-child{width:22%}
+table.opp.sm td:nth-child(2){color:var(--act);font-weight:600;width:16%}
+/* sources */
+.srcs{columns:2;column-gap:36px;margin-top:18px;font-family:var(--mono);font-size:14.5px;line-height:1.5;color:var(--muted)}
+.srcs p{break-inside:avoid;margin-bottom:6px}
+.srcs a{color:var(--ask);text-decoration:none;border-bottom:1px solid #3f6a88}
+.srcs h4{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg);margin:8px 0 6px;break-after:avoid}
+/* chrome */
+#bar{height:3px;background:var(--line);flex:none}
+#bar i{display:block;height:100%;width:0;background:var(--act);transition:width .3s}
+#nav{flex:none;height:46px;display:flex;align-items:center;gap:14px;padding:0 20px;background:#080e19;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+#nav button{background:none;border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:12.5px;padding:4px 10px;border-radius:6px;cursor:pointer}
+#nav button:hover{color:var(--fg);border-color:#3a4a6b}
+#jumpwrap{position:relative;flex:1;height:24px;display:flex;align-items:center}
+#jump{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;position:relative;z-index:2;margin:0;cursor:pointer}
+#jump::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+#jump::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+#jump::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--act);border:2px solid #080e19;margin-top:-6.5px}
+#jump::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--act);border:2px solid #080e19}
+#jump:focus-visible{outline:1px solid var(--act);outline-offset:4px}
+#ticks{position:absolute;left:8px;right:8px;top:50%;height:0;z-index:1;pointer-events:none}
+#ticks i{position:absolute;top:-5px;width:1px;height:10px;background:#3a4a6b}
+#lbl{min-width:270px;text-align:right;color:var(--fg);white-space:pre}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="bar"><i></i></div>
+  <div id="stagewrap"><div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide s-ask" data-nav="Title">
+  <div class="eyebrow">AI advisory services · Landscape talk · Zara Palevani · November 2026</div>
+  <div class="word"><span class="a">Everyone sells AI advice now.</span><br><span class="r">Who</span> <span class="g">delivers?</span></div>
+  <p class="lead frag">A buyer's guide to AI advisory: who sells it, where it breaks, and how to choose. One test to carry through: does the return show up in earnings?</p>
+</section>
+
+<!-- 2 THE GAP -->
+<section class="slide s-ask" data-nav="The gap">
+  <div class="eyebrow">Landscape · 02</div>
+  <h2>AI makes people faster. It <em>barely moves earnings.</em></h2>
+  <div class="bars">
+    <div class="bar frag"><div class="lab"><b style="color:var(--ask)">80%</b>say AI improved their individual productivity</div><div class="track"><div class="fill" style="width:80%;--col:var(--ask)"></div></div></div>
+    <div class="bar frag"><div class="lab"><b style="color:var(--ask)">50%</b>say it helps them make better decisions</div><div class="track"><div class="fill" style="width:50%;--col:#5f93b8"></div></div></div>
+    <div class="bar frag"><div class="lab"><b style="color:#9cc2a8">37%</b>attribute any EBIT impact to AI, about the same as last year</div><div class="track"><div class="fill" style="width:37%;--col:#9cc2a8"></div></div></div>
+    <div class="bar frag"><div class="lab"><b style="color:var(--esc)">~6%</b>qualify as high performers</div><div class="track"><div class="fill" style="width:6%;--col:var(--esc)"></div></div></div>
+  </div>
+  <div class="src">Source: McKinsey, The State of AI in 2026. Survey fielded May to June 2026, about 1,700 respondents in 97 countries.</div>
+</section>
+
+<!-- 3 MARKET SIZE -->
+<section class="slide s-ask" data-nav="Market size">
+  <div class="eyebrow">Landscape · 03</div>
+  <h2>Nobody agrees how big this market is. <em>That is a finding.</em></h2>
+  <div class="grid g3">
+    <div class="card frag"><span class="k">Business Research Company</span><div class="big">$8.96B</div><p style="margin-top:10px">2026, up from $7.39B in 2025 at 21.2% growth.</p></div>
+    <div class="card frag"><span class="k">Fortune Business Insights</span><div class="big">$11.91B</div><p style="margin-top:10px">2026, up from $9.65B in 2025.</p></div>
+    <div class="card frag"><span class="k">Persistence Market Research</span><div class="big">$13.8B</div><p style="margin-top:10px">2026 estimate, 27.1% growth forecast to 2033.</p></div>
+  </div>
+  <p class="lead frag" style="font-size:20px">Technavio reports a different thing entirely: an increase of $43.17B over 2025 to 2030 at 26.9% a year. Each source defines "AI consulting" differently, so treat size as a range, not a number.</p>
+  <div class="src">Sources: GII (Business Research Company), Fortune Business Insights, Persistence Market Research, Technavio (Oct 2026). Market share by provider: not verified.</div>
+</section>
+
+<!-- 4 CAST -->
+<section class="slide s-ask" data-nav="The cast">
+  <div class="eyebrow">Landscape · 04</div>
+  <h2>Four tiers sell AI advice. <em>A fifth undercuts them.</em></h2>
+  <div class="tiers">
+    <div class="tier frag"><h3>Strategy firms</h3><div class="n">McKinsey, BCG, Bain &amp; Company</div><div class="d">Set the agenda with research and surveys</div></div>
+    <div class="tier frag"><h3>Big Four</h3><div class="n">Deloitte, PwC, KPMG, EY</div><div class="d">Agent platforms plus advisory, each tied to a lab partner</div></div>
+    <div class="tier frag"><h3>Integrators</h3><div class="n">Accenture, Deloitte, IBM, Tata, Cognizant, Capgemini, CGI, DXC Technology</div><div class="d">Scale, delivery, large fixed-price programs</div></div>
+    <div class="tier frag"><h3>Labs and hyperscalers</h3><div class="n">OpenAI, Anthropic, AWS, Microsoft, Google</div><div class="d">Forward deployed engineers inside the client</div></div>
+    <div class="tier wide frag" style="border-left-color:#9cc2a8"><h3>Boutiques and fractional advisors</h3><div class="d">Retainers and hourly rates, fast to start, the only tier that publishes prices</div></div>
+  </div>
+  <div class="src">Deloitte appears twice: a Big Four firm that also delivers as an integrator. Evidence on later slides is fullest for McKinsey, BCG, Accenture, IBM and the Big Four; the other firms were researched more lightly (AI figures, partners, recent moves). Disclosure: Anthropic makes Claude, which was used to assist this research.</div>
+</section>
+
+<!-- 5 TIMELINE -->
+<section class="slide s-ask" data-nav="2026 timeline">
+  <div class="eyebrow">Landscape · 05</div>
+  <h2>2026 in one scroll. <em>May was a stampede.</em></h2>
+  <div class="tl">
+    <div class="card frag"><span class="d">22 Jan</span><p>McKinsey and AWS launch Amazon McKinsey Group, built around outcome-based pricing.</p></div>
+    <div class="card frag"><span class="d">March</span><p>Accenture and Microsoft start a joint forward deployed engineering practice.</p></div>
+    <div class="card frag"><span class="d">23 Apr</span><p>BCG reports 2025: AI and tech services over 40% of $14.4B revenue.</p></div>
+    <div class="card frag hot"><span class="d" style="color:var(--esc)">4 to 13 May</span><p>OpenAI and Anthropic announce services arms within days of each other.</p></div>
+    <div class="card frag hot"><span class="d" style="color:var(--esc)">11 to 21 May</span><p>Deloitte, PwC, KPMG and EY each announce AI alliances. Several of these dates are secondary-sourced.</p></div>
+    <div class="card frag"><span class="d">30 Jun</span><p>AWS commits $1B to a forward deployed engineering organization.</p></div>
+    <div class="card frag"><span class="d">15 Jul</span><p>Anthropic's venture launches formally as Ode with Anthropic.</p></div>
+    <div class="card frag"><span class="d">21 Oct</span><p>IBM: GenAI embedded in 35% of its Consulting backlog.</p></div>
+  </div>
+  <div class="src">Sources: CMR Berkeley, PYMNTS, BCG, Forgepoint, Forrester, Digital Applied (secondary), FourWeekMBA. Full list on the last slide.</div>
+</section>
+
+<!-- 6 LABS -->
+<section class="slide s-ask" data-nav="Labs">
+  <div class="eyebrow">Landscape · 06</div>
+  <h2>The labs became consultancies, because <em>delivery is the bottleneck.</em></h2>
+  <div class="grid g5">
+    <div class="card frag"><span class="k">OpenAI Deployment Co.</span><div class="big">$4B+</div><p style="margin-top:10px">From 19 investors, May 2026. Bought Tomoro for about 150 deployment engineers.</p></div>
+    <div class="card frag"><span class="k">Anthropic venture</span><div class="big">~$1.5B</div><p style="margin-top:10px">With Blackstone, Hellman &amp; Friedman and Goldman Sachs. Formal launch 15 July.</p></div>
+    <div class="card frag"><span class="k">AWS</span><div class="big">$1B</div><p style="margin-top:10px">Forward deployed engineering organization, committed 30 June.</p></div>
+    <div class="card frag"><span class="k">Microsoft</span><div class="big">$2.5B</div><p style="margin-top:10px">Frontier Company, reported at 6,000 people.</p></div>
+    <div class="card frag"><span class="k">Google Cloud</span><div class="big">$750M</div><p style="margin-top:10px">Partner fund for agentic AI, announced 22 April 2026. It pays partners; it is not a Google delivery team.</p></div>
+  </div>
+  <p class="lead frag" style="font-size:20px">The stated reason: pilots stall after the demo, when models meet messy data and real workflows.</p>
+  <div class="src">Sources: TechTarget, Forrester, The New Stack, Google Cloud (22 Apr 2026). OpenAI valuation reported at about $10B or about $14B depending on source.</div>
+</section>
+
+<!-- 7 BIG FIRMS -->
+<section class="slide s-ask" data-nav="Big firms">
+  <div class="eyebrow">Landscape · 07</div>
+  <h2>Accenture and IBM <em>stopped counting</em> their AI revenue.</h2>
+  <div class="grid g3">
+    <div class="card frag"><span class="k">Accenture</span><p><b>Q1 FY26:</b> advanced AI bookings $2.2B, revenue about $1.1B. Then said AI is too pervasive to report separately.</p></div>
+    <div class="card frag"><span class="k">IBM Consulting</span><p>GenAI book of business passed $12.5B in January 2026. Then IBM stopped reporting it. Q3: GenAI in <b>35% of Consulting backlog</b>.</p></div>
+    <div class="card frag"><span class="k">BCG</span><p>2025 revenue $14.4B. AI and tech services <b>over 40%</b> of revenue, with AI services growing 25%.</p></div>
+  </div>
+  <p class="lead frag" style="font-size:20px"><b>Conflict I did not resolve:</b> Bloomberg's headline reads BCG's 25% as AI's share of revenue. BCG's own release says growth.</p>
+  <div class="src">Sources: Accenture Q1 FY26 call, Constellation Research, Analytics Insight, Trefis, FourWeekMBA, BCG press release 23 Apr 2026, Bloomberg.</div>
+</section>
+
+<!-- 8 DO WELL -->
+<section class="slide s-esc" data-nav="What works">
+  <div class="eyebrow">What works and what breaks · 08</div>
+  <h2>What they do well: <em>four habits worth copying.</em></h2>
+  <div class="grid g2">
+    <div class="card frag"><span class="k">Platform plus people</span><p>Deloitte, EY and KPMG pair agent platforms with advisory, so the client buys tooling and judgment together.</p></div>
+    <div class="card frag"><span class="k">A partner on the slide</span><p>PwC, KPMG and Deloitte lean on Anthropic, EY on Microsoft (secondary source), IBM on its own stack.</p></div>
+    <div class="card frag"><span class="k">Owning the narrative</span><p>McKinsey's survey and BCG's reporting shape how buyers define AI maturity.</p></div>
+    <div class="card frag"><span class="k">Embedding engineers</span><p>Labs, Accenture, EY, Deloitte and BCG have all adopted the forward deployed model.</p></div>
+  </div>
+</section>
+
+<!-- 9 POLL -->
+<section class="slide s-esc" data-nav="Audience poll">
+  <div class="eyebrow">What works and what breaks · 09 · Audience vote</div>
+  <h2>Which tier would <em>you</em> hire?</h2>
+  <p class="lead" style="margin-top:10px;font-size:20px">Five client situations. Which tier would you hire for each?</p>
+  <div class="tix">
+    <div class="ticket frag"><span class="n">01</span><p>A bank wants an AI governance review before a regulator asks.</p><span class="ans frag">Big Four</span></div>
+    <div class="ticket frag"><span class="n">02</span><p>A 200-person firm wants one pilot, in eight weeks, with a price up front.</p><span class="ans frag">Boutique</span></div>
+    <div class="ticket frag"><span class="n">03</span><p>A global manufacturer wants agents across forty plants.</p><span class="ans frag">Integrator</span></div>
+    <div class="ticket frag"><span class="n">04</span><p>A CEO wants to know whether AI is actually moving earnings.</p><span class="ans frag">Nobody yet</span></div>
+    <div class="ticket frag"><span class="n">05</span><p>A team needs a senior AI lead two days a week.</p><span class="ans frag">Fractional</span></div>
+  </div>
+</section>
+
+<!-- 10 PRICING -->
+<section class="slide s-esc" data-nav="Pricing">
+  <div class="eyebrow">What works and what breaks · 10</div>
+  <h2>Pricing is <em>leaving the clock.</em></h2>
+  <p class="lead frag" style="font-size:21px;margin-top:12px">McKinsey says about <b>25% of its global fees</b> are now outcome-based (Nov 2025 briefing). The large firms publish no AI price list.</p>
+  <div class="rng frag">
+    <div class="rrow"><span>Upwork marketplace</span><div class="ax"><div class="rb" style="left:3.5%;width:2.5%;--col:#8f9ab2"></div><span class="lbl" style="left:8%">$35 to $60</span></div></div>
+    <div class="rrow"><span>Clutch listings</span><div class="ax"><div class="rb" style="left:12.5%;width:17.5%;--col:var(--ask)"></div><span class="lbl" style="left:32%">$125 to $300</span></div></div>
+    <div class="rrow"><span>Fractional AI officer, middle 50%</span><div class="ax"><div class="rb" style="left:16%;width:9%;--col:#9cc2a8"></div><span class="lbl" style="left:27%">$160 to $250, average $215</span></div></div>
+    <div class="rrow"><span>One advisor's own rate card</span><div class="ax"><div class="pt" style="left:100%"></div><span class="lbl" style="right:34px">$1,000</span></div></div>
+    <div class="scale"><div></div><div><span>$0</span><span>$200</span><span>$400</span><span>$600</span><span>$800</span><span>$1,000 per hour</span></div></div>
+  </div>
+  <p class="lead frag" style="font-size:19px;margin-top:14px">A fractional AI officer runs <b>$8,400 to $14,000 a month</b> at about 14 hours a week.</p>
+  <div class="src">Sources: Hunt Scanlon via letsdatascience (McKinsey), Workwise Solutions (Upwork, Clutch), Go Fractional US data to 4 Nov 2026, individual advisor rate card. These measure different things; none is a quote.</div>
+</section>
+
+<!-- 11 BREAKS -->
+<section class="slide s-esc" data-nav="Where it breaks">
+  <div class="eyebrow">What works and what breaks · 11</div>
+  <h2>Where it breaks: <em>advice that nobody checked.</em></h2>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card frag" style="grid-row:span 2"><span class="k" style="color:var(--esc)">Deloitte Australia, Oct 2025</span><div class="big" style="color:var(--esc)">A$440,000</div><p style="margin-top:12px">Contract for a government welfare IT review. Deloitte agreed to a <b>partial refund</b> after the report was found to contain fabricated citations and a made-up court quote. The updated report disclosed limited use of generative AI. The department said recommendations were unchanged.</p></div>
+    <div class="card frag"><span class="k">Accenture</span><p>About half of advanced AI projects also require a data project.</p></div>
+    <div class="card frag"><span class="k">Forward deployed engineers</span><p>AI pilots usually fail after the demo, when models meet messy data and real systems.</p></div>
+  </div>
+  <div class="src">Sources: AP via BNN Bloomberg, YourStory, Constellation Research, The New Stack. Deloitte said the matter was "resolved directly with the client."</div>
+</section>
+
+<!-- 12 GAPS -->
+<section class="slide s-esc" data-nav="Gaps">
+  <div class="eyebrow">What works and what breaks · 12</div>
+  <h2>Three gaps the evidence supports. <em>Three it does not, yet.</em></h2>
+  <div class="grid g2" style="margin-top:24px">
+    <div>
+      <span class="pill esc">Evidence</span>
+      <ul class="tight" style="margin-top:14px;--c:var(--esc)">
+        <li class="frag"><b>Value capture.</b> Individual gains are widespread; enterprise returns are not (37%).</li>
+        <li class="frag"><b>Mid-market adoption.</b> Scaling agents rose from 27% to 40% at large firms and stayed flat at 22% at smaller ones.</li>
+        <li class="frag"><b>Quality control.</b> The Deloitte refund is a public example.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="pill">Hypotheses, untested</span>
+      <ul class="tight" style="margin-top:14px;--c:#9cc2a8">
+        <li class="frag"><b>H1.</b> Buyers distrust advisors tied to one model vendor. <span class="mono" style="font-size:13px;color:#8f9ab2">Test: buyer interviews, win-loss data.</span></li>
+        <li class="frag"><b>H2.</b> Mid-market clients are underserved by Big Four pricing. <span class="mono" style="font-size:13px;color:#8f9ab2">Test: deal-size data. None found.</span></li>
+        <li class="frag"><b>H3.</b> Clear pricing is scarce. <span class="mono" style="font-size:13px;color:#8f9ab2">Test: a pricing survey.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Sources: McKinsey State of AI 2026; AP via BNN Bloomberg. Hypotheses are untested.</div>
+</section>
+
+<!-- 13 MATRIX -->
+<section class="slide s-act" data-nav="Decision matrix" style="justify-content:flex-start;padding-top:38px">
+  <div class="eyebrow">How to choose &middot; 13</div>
+  <h2>Pick your must-haves, then <em>read down the column.</em></h2>
+  <div class="legend"><span><span class="dt f"></span>Documented strength</span><span><span class="dt h"></span>Partly, or mixed</span><span><span class="dt"></span>Not offered or documented limit</span><span><span class="dt q"></span>Not disclosed, ask</span></div>
+  <table class="mx"><thead><tr><th>What you need</th><th>Strategy firms</th><th>Big Four</th><th>Integrators</th><th>Labs and clouds</th><th>Boutiques, fractional</th><th>Evidence</th></tr></thead><tbody><tr><td>Price visible before you talk to sales</td><td><span class="dt "></span></td><td><span class="dt "></span></td><td><span class="dt "></span></td><td><span class="dt "></span></td><td><span class="dt f"></span></td><td class="ev">Only fractional and marketplace rates are published</td></tr><tr><td>Not tied to one lab or cloud</td><td><span class="dt h"></span></td><td><span class="dt "></span></td><td><span class="dt h"></span></td><td><span class="dt "></span></td><td><span class="dt q"></span></td><td class="ev">McKinsey with AWS (Forrester: clients want it more tool-agnostic), BCG with Google, Bain with Anthropic and OpenAI. Accenture: Microsoft, Google</td></tr><tr><td>Fees linked to results</td><td><span class="dt h"></span></td><td><span class="dt h"></span></td><td><span class="dt h"></span></td><td><span class="dt q"></span></td><td><span class="dt "></span></td><td class="ev">Fees at risk (Forrester): BCG most; PwC, McKinsey a third; KPMG 25%; Capgemini 30% of deals; Bain 10%. Accenture 60% fixed</td></tr><tr><td>Platform and people in one deal</td><td><span class="dt q"></span></td><td><span class="dt f"></span></td><td><span class="dt f"></span></td><td><span class="dt f"></span></td><td><span class="dt q"></span></td><td class="ev">Deloitte Zora, KPMG Workbench, EY.ai, DXC OASIS, TCS ADD AgentHub; labs bring their own models</td></tr><tr><td>Delivery at scale, many sites or countries</td><td><span class="dt h"></span></td><td><span class="dt f"></span></td><td><span class="dt f"></span></td><td><span class="dt h"></span></td><td><span class="dt "></span></td><td class="ev">Accenture $74.2B revenue; TCS 598,056 staff; Capgemini 423,400; lab teams are newer</td></tr><tr><td>Fits a smaller budget or fast start</td><td><span class="dt q"></span></td><td><span class="dt q"></span></td><td><span class="dt q"></span></td><td><span class="dt q"></span></td><td><span class="dt f"></span></td><td class="ev">Fractional: $8,400 to $14,000 a month. Large-firm fit is untested (H2)</td></tr></tbody></table>
+  <div class="src">Ratings are my reading of public evidence, Nov and Dec 2026. Pricing not checked for Bain, Tata, Cognizant, CGI, DXC, Google. McKinsey's 25% outcome-based figure and Forrester's one third at risk may measure different things. Not satisfaction scores.</div>
+</section>
+
+<!-- 14 SITUATION GUIDE -->
+<section class="slide s-act" data-nav="Situation guide">
+  <div class="eyebrow">How to choose &middot; 14</div>
+  <h2>Or start from <em>your situation.</em></h2>
+  <table class="opp sm">
+    <thead><tr><th>Your situation</th><th>Start with</th><th>Why</th><th>Verify first</th></tr></thead>
+    <tbody>
+      <tr class="frag"><td>Regulator-ready AI governance review</td><td>Big Four</td><td>Pair agent platforms with advisory; credible to regulators (judgment)</td><td>Who checks AI-assisted work. Deloitte Australia refunded part of a A$440,000 report</td></tr>
+      <tr class="frag"><td>One pilot, eight weeks, price up front</td><td>Boutique or fractional</td><td>The only tier that publishes prices</td><td>Scope, independence and references in writing</td></tr>
+      <tr class="frag"><td>Agents across many sites or countries</td><td>Integrator</td><td>Scale and delivery; Accenture about 60% fixed price</td><td>The data work. Accenture says about half of advanced AI projects need a data project</td></tr>
+      <tr class="frag"><td>Proof that AI moves earnings</td><td>No tier owns this yet</td><td>Only 37% report any earnings impact</td><td>A baseline, a metric and a price. McKinsey's outcome-based fees are the closest signal</td></tr>
+      <tr class="frag"><td>Senior AI lead, part time</td><td>Fractional AI officer</td><td>$8,400 to $14,000 a month at about 14 hours a week</td><td>Hours, overlap with your team, exit terms</td></tr>
+    </tbody>
+  </table>
+  <div class="src">"Start with" is my judgment, not a research finding. Prices: Go Fractional, US data to 4 Nov 2026. Accenture figures: Q1 FY26 call and FY25 results. Deloitte: AP via BNN Bloomberg.</div>
+</section>
+
+<!-- 15 FIVE QUESTIONS -->
+<section class="slide s-act" data-nav="Five questions">
+  <div class="eyebrow">How to choose &middot; 15</div>
+  <h2>Whoever you pick, <em>ask these five questions.</em></h2>
+  <div class="tix" style="margin-top:14px;gap:9px">
+    <div class="ticket frag"><span class="n">01</span><p><b>What will you measure, and from what baseline?</b><br><span style="font-size:16px;color:var(--muted)">Only 37% of organizations attribute any earnings impact to AI.</span></p></div>
+    <div class="ticket frag"><span class="n">02</span><p><b>What does it cost, and how much of it depends on results?</b><br><span style="font-size:16px;color:var(--muted)">Large firms publish no AI price list. McKinsey says about 25% of its fees are outcome-based.</span></p></div>
+    <div class="ticket frag"><span class="n">03</span><p><b>Which lab or cloud are you partnered with, and how does that shape your advice?</b><br><span style="font-size:16px;color:var(--muted)">Deloitte, PwC and KPMG lean on Anthropic; EY on Microsoft (secondary source).</span></p></div>
+    <div class="ticket frag"><span class="n">04</span><p><b>Who checks the AI-assisted work, and will you tell me where it was used?</b><br><span style="font-size:16px;color:var(--muted)">Deloitte Australia partly refunded a government report with fabricated citations.</span></p></div>
+    <div class="ticket frag"><span class="n">05</span><p><b>What happens after the demo?</b><br><span style="font-size:16px;color:var(--muted)">Lab engineers say pilots stall after the demo. Accenture says about half of advanced AI projects need a data project.</span></p></div>
+  </div>
+  <div class="src">Sources: McKinsey State of AI 2026; Constellation Research; AP via BNN Bloomberg; TechTarget; Digital Applied (secondary). Full list on the last slide.</div>
+</section>
+
+<!-- 15 UNKNOWNS -->
+<section class="slide s-act" data-nav="What we don't know">
+  <div class="eyebrow">How to choose · 16</div>
+  <h2>What I <em>do not know,</em> and what would settle it.</h2>
+  <div class="grid g2" style="margin-top:24px">
+    <div class="card frag"><span class="k">Market share by provider</span><p>Not verified. Would need audited segment revenue, which private firms do not publish.</p></div>
+    <div class="card frag"><span class="k">Customer satisfaction</span><p>Not publicly disclosed. Would need buyer surveys or review-platform data.</p></div>
+    <div class="card frag"><span class="k">Whether buyers distrust single-vendor advisors</span><p>Untested (H1). Would need interviews or win-loss data.</p></div>
+    <div class="card frag"><span class="k">What the paywalled analysts say</span><p>Forrester's AI Consulting Services Landscape covers 37 providers. I did not read it.</p></div>
+    <div class="card frag" style="grid-column:1/3"><span class="k">Firms I added late</span><p>I found no AI services revenue figure for Bain, Cognizant, CGI, DXC or Google. Pricing was not checked for Bain, Tata, Cognizant, Capgemini, CGI, DXC or Google.</p></div>
+  </div>
+</section>
+
+<!-- 16 CLOSE -->
+<section class="slide s-act" data-nav="Close">
+  <div class="eyebrow">Closing · 17</div>
+  <div class="word" style="font-size:62px"><span class="g">Judge an advisor</span> by whether the return <span class="g">shows up in earnings.</span></div>
+  <p class="lead frag">Thank you. More at <b>zarapalevani.com</b></p>
+</section>
+
+<!-- 17 SOURCES -->
+<section class="slide s-ask" data-nav="Sources" style="justify-content:flex-start;padding-top:44px">
+  <div class="eyebrow">Sources · 18 · Research dates 29 November and 1 December 2026</div>
+  <div class="srcs">
+    <h4>Surveys and market size</h4>
+    <p><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai">McKinsey, The State of AI in 2026</a></p>
+    <p><a href="https://mybusinessfuture.com/en/mckinsey-ai-drives-speed-ebit-remains-flat/">MyBusinessFuture on the McKinsey survey</a></p>
+    <p><a href="https://www.giiresearch.com/report/tbrc2045222-artificial-intelligence-ai-consulting-global.html">GII, Business Research Company</a></p>
+    <p><a href="https://www.fortunebusinessinsights.com/ai-consulting-services-market-111179">Fortune Business Insights</a></p>
+    <p><a href="https://www.persistencemarketresearch.com/market-research/ai-consulting-services-market.asp">Persistence Market Research</a></p>
+    <p><a href="https://www.technavio.com/report/ai-consulting-market-industry-analysis">Technavio, Oct 2026</a></p>
+    <h4>Providers</h4>
+    <p><a href="https://www.bcg.com/press/23april2026-bcg-revenue-22nd-consecutive-year-growth">BCG press release, 23 Apr 2026</a></p>
+    <p><a href="https://www.bloomberg.com/news/articles/2026-04-23/boston-consulting-group-says-ai-work-brought-25-of-2025-revenue">Bloomberg, BCG AI work and revenue</a></p>
+    <p><a href="https://www.aol.com/finance/accenture-acn-q1-2026-earnings-143236398.html">Accenture Q1 FY26 call summary</a></p>
+    <p><a href="https://www.constellationr.com/insights/news/accenture-says-advanced-ai-so-pervasive-it-wont-break-it-out-anymore">Constellation Research, Accenture</a></p>
+    <p><a href="https://fourweekmba.com/ai-ibm-raises-cash-goal-genai-in-35-of-its-consulting-backlog/">FourWeekMBA, IBM Q3 2026</a></p>
+    <p><a href="https://www.trefis.com/articles/609339/ibm-swapped-its-ai-scoreboard-for-a-quantum-one/2026-07-30">Trefis, IBM metric change</a></p>
+    <p><a href="https://digitalapplied.com/blog/pwc-anthropic-30000-professionals-claude">Digital Applied, Big Four and Claude (secondary)</a></p>
+    <h4>Labs, pricing, quality</h4>
+    <p><a href="https://www.techtarget.com/ai/feature/The-rise-of-the-AI-forward-deployed-engineer">TechTarget, forward deployed engineers</a></p>
+    <p><a href="https://www.forrester.com/blogs/forward-deployed-engineers-are-the-training-wheels-for-ai-reinvention/">Forrester, forward deployed engineers</a></p>
+    <p><a href="https://www.pymnts.com/artificial-intelligence-2/2026/adoption-was-ais-problem-now-its-a-business-model/">PYMNTS, 2026</a></p>
+    <p><a href="https://cmr.berkeley.edu/2026/04/from-rate-cards-to-outcomes-consultings-fourth-transformation/">CMR Berkeley, Amazon McKinsey Group</a></p>
+    <p><a href="https://letsdatascience.com/news/consulting-firms-shift-toward-outcome-based-ai-fees-d0707ad1">Letsdatascience, McKinsey outcome fees</a></p>
+    <p><a href="https://workwisesolutions.org/guides/how-much-does-an-ai-consultant-charge.html">Workwise Solutions, consultant rates</a></p>
+    <p><a href="https://www.gofractional.com/insights/rates/chief-ai-officer/united-states">Go Fractional, US rates</a></p>
+    <p><a href="https://www.bnnbloomberg.ca/business/artificial-intelligence/2025/10/07/deloitte-to-partially-refund-australian-government-for-report-with-apparent-ai-generated-errors/">AP via BNN Bloomberg, Deloitte refund</a></p>
+
+    <h4>Added firms (Dec 2026)</h4>
+    <p><a href="https://cloud.google.com/blog/topics/partners/how-google-cloud-partner-ecosystem-is-building-the-agentic-enterprise">Google Cloud, $750M partner fund (22 Apr 2026)</a></p>
+    <p><a href="https://www.forrester.com/blogs/which-ai-consulting-service-provider-is-best-for-you/">Forrester, Wave AI Consulting Services Q2 2026 (26 May 2026), report; public summary in this blog post</a></p>
+    <p><a href="https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2026-27/q1/IFRS/Press%20Release%20-%20USD.pdf">TCS Q1 FY27 press release</a></p>
+    <p><a href="https://yourstory.com/enterprise-story/2026/10/tcs-reports-15-rise-in-net-profit-in-q2-of-fy27">YourStory, TCS Q2 FY27 (secondary)</a></p>
+    <p><a href="https://www.crnasia.com/india/news/2026/cognizant-q3-earnings-we-view-agentic-ai-as-the-most-significant-enterprise-opportunity-since-digitisation-ceo-says">CRN Asia, Cognizant Q3 2026 (secondary)</a></p>
+    <p><a href="https://www.fool.com/earnings/call-transcripts/2026/04/21/cognizant-ctsh-q3-2025-earnings-transcript/">Motley Fool, Cognizant Q3 2025 call</a></p>
+    <p><a href="https://investors.capgemini.com/en/?p=30044">Capgemini full-year 2025 results</a></p>
+    <p><a href="https://finance.yahoo.com/news/capgemini-profit-falls-4-2-102456389.html">Yahoo Finance, Capgemini headcount (secondary)</a></p>
+    <p><a href="https://www.cgi.com/en/cgi-reports-fourth-quarter-f2026-results">CGI Q4 F2026 results</a></p>
+    <p><a href="https://www.fool.com/earnings/call-transcripts/2026/05/08/dxc-dxc-q4-2026-earnings-call-transcript/">Motley Fool, DXC Q4 FY26 call</a></p>
+    <p><a href="https://www.bain.com/about/media-center/press-releases/2026/bain-company-announces-partnership-with-anthropic-to-accelerate-clients-enterprise-ai-transformations/">Bain, Anthropic partnership</a></p>
+    <p><a href="https://www.bain.com/about/media-center/press-releases/2026/bain-company-openai-a-new-venture-to-deploy-ai-at-enterprise-scale/">Bain, OpenAI Deployment Company</a></p>
+    <p><a href="https://www.bcg.com/press/22april2026-bcg-google-cloud-partnership-gemini-enterprise-transformation">BCG and Google Cloud, 22 Apr 2026</a></p>
+    <p><a href="https://techcrunch.com/2026/09/08/google-cloud-races-to-catch-up-in-the-ai-deployment-wars-with-accenture-deal/">TechCrunch, Accenture and Google Cloud</a></p>
+  </div>
+  <div class="src" style="position:static;margin-top:14px;max-width:1000px">Disclosure: Anthropic makes Claude, which was used to assist this research. Figures marked secondary come from press or aggregator reporting, not the company's own release.</div>
+</section>
+
+  </div></div>
+  <div id="nav">
+    <button id="pv" type="button" aria-label="Previous slide">&#8592;</button>
+    <div id="jumpwrap"><input id="jump" type="range" min="1" max="18" step="1" value="1" aria-label="Jump to slide"><div id="ticks"></div></div>
+    <button id="nx" type="button" aria-label="Next slide">&#8594;</button>
+    <span id="lbl"></span>
+    <button id="fs" type="button">Full screen</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'), wrap=document.getElementById('stagewrap');
+  var i=0, f=0;
+  function frags(s){return [].slice.call(s.querySelectorAll('.frag'));}
+  function setScale(){
+    var w=wrap.clientWidth,h=wrap.clientHeight,k=Math.min(w/1280,h/720);
+    stage.style.transform='scale('+k+')';
+    stage.style.left=((w-1280*k)/2)+'px'; stage.style.top=((h-720*k)/2)+'px';
+  }
+  function reveal(s,n){
+    frags(s).forEach(function(el,idx){
+      el.classList.toggle('on',idx<n);
+    });
+  }
+  function show(n,all){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i);});
+    var fr=frags(slides[i]); f=all?fr.length:0; reveal(slides[i],f);
+    document.querySelector('#bar i').style.width=((i+1)/slides.length*100)+'%';
+    try{history.replaceState(null,'','#s'+(i+1));}catch(e){}
+    syncNav();
+  }
+  var jump=document.getElementById('jump'), lbl=document.getElementById('lbl'), ticks=document.getElementById('ticks');
+  jump.max=slides.length;
+  slides.forEach(function(s,k){var t=document.createElement('i');t.style.left=(slides.length>1?k/(slides.length-1)*100:0)+'%';ticks.appendChild(t);});
+  function syncNav(){
+    jump.value=i+1;
+    lbl.textContent=(i+1)+' / '+slides.length+'  ·  '+slides[i].getAttribute('data-nav');
+  }
+  jump.addEventListener('input',function(){show(parseInt(jump.value,10)-1,false);});
+  jump.addEventListener('change',function(){jump.blur();});
+  document.getElementById('pv').addEventListener('click',prev);
+  document.getElementById('nx').addEventListener('click',next);
+  function next(){var fr=frags(slides[i]); if(f<fr.length){f++;reveal(slides[i],f);} else if(i<slides.length-1){show(i+1,false);} }
+  function prev(){ if(f>0){f--;reveal(slides[i],f);} else if(i>0){show(i-1,true);} }
+  function fs(){try{var el=document.documentElement; if(document.fullscreenElement){document.exitFullscreen();} else if(el.requestFullscreen){el.requestFullscreen().catch(function(){});}}catch(e){}}
+  document.addEventListener('keydown',function(e){
+    var k=e.key; if(e.target&&e.target.id==='jump'&&k!=='f'&&k!=='F') return;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev();}
+    else if(k==='Home'){show(0,false);}
+    else if(k==='End'){show(slides.length-1,false);}
+    else if(k==='f'||k==='F'){fs();}
+  });
+  wrap.addEventListener('click',function(e){
+    if(e.target.closest('a')) return;
+    var r=wrap.getBoundingClientRect(); if(e.clientX-r.left<r.width*0.25) prev(); else next();
+  });
+  document.getElementById('fs').addEventListener('click',fs);
+  window.addEventListener('resize',setScale);
+  var start=0; var m=/^#s(\d+)$/.exec(location.hash); if(m) start=parseInt(m[1],10)-1;
+  setScale(); show(start,false);
+})();
+</script>
+</body>
+</html>
